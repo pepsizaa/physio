@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>บันทึกกายภาพไหล่</title>
+<title>บันทึกกายภาพ</title>
 <style>
 :root {
   --mat: #d9e8e2; --paper: #fff; --ink: #10302b; --soft: #4a655f; --line: #a9c3bb;
@@ -25,6 +25,9 @@ header p { max-width: 62ch; margin-top: 4px; }
 .flags h2 { font-size: 19px; color: var(--bad); }
 .flags ul { padding-left: 20px; columns: 2 300px; }
 .flags p { margin-top: 6px; font-weight: 700; }
+#regions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+#regions button { flex: 1 1 90px; font: inherit; font-weight: 700; min-height: 48px; padding: 6px 12px; color: var(--ink); background: var(--paper); border: 2px solid var(--line); border-radius: 6px; cursor: pointer; }
+#regions button[aria-pressed=true] { background: var(--main); border-color: var(--main); color: #fff; }
 .cols { display: grid; gap: 20px; }
 .cols > * { min-width: 0; }
 #pick { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 10px; }
@@ -34,9 +37,13 @@ header p { max-width: 62ch; margin-top: 4px; }
 #pick small { display: block; font-size: 13px; }
 main { background: var(--paper); padding: 22px 18px; }
 section + section { margin-top: 34px; padding-top: 26px; border-top: 2px solid var(--mat); }
-.frames { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.frames { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
 .frames svg { display: block; width: 100%; max-height: 250px; background: #eff6f3; }
 .frames p { margin-top: 6px; }
+.player { display: grid; gap: 12px; margin: 14px 0 22px; }
+.player svg { width: 100%; background: #eff6f3; }
+#animCap { min-height: 5em; font-weight: 700; }
+.player .hint { margin-top: 10px; }
 .facts { display: grid; gap: 6px 16px; margin: 0; }
 .facts dt { font-weight: 700; }
 .facts dd { margin: 0 0 6px; }
@@ -46,6 +53,8 @@ section + section { margin-top: 34px; padding-top: 26px; border-top: 2px solid v
 .h { fill: var(--body); }
 .t { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
 .a { fill: none; stroke: var(--ink); stroke-width: 2; marker-end: url(#arr); }
+.w { stroke-width: 15; }
+.f { fill: var(--move); stroke: var(--move); stroke-linecap: round; }
 .r { fill: none; stroke: var(--band); stroke-width: 4; }
 form { display: grid; gap: 18px; margin-top: 12px; }
 fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
@@ -84,6 +93,7 @@ footer { margin-top: 24px; }
 footer .row { margin: 10px 0; }
 [hidden] { display: none !important; }
 @media (max-width: 600px) { .chart text { font-size: 20px; } }
+@media (min-width: 600px) { .player { grid-template-columns: minmax(0, 420px) minmax(0, 1fr); align-items: center; } }
 @media (min-width: 860px) {
   .cols { grid-template-columns: 230px 1fr; align-items: start; }
   #pick { flex-direction: column; overflow: visible; position: sticky; top: 12px; padding: 0; }
@@ -100,23 +110,12 @@ footer .row { margin: 10px 0; }
 </defs></svg>
 <div class="wrap">
   <header>
-    <h1>บันทึกกายภาพไหล่</h1>
-    <p>เลือกท่า ทำตามภาพ แล้วจดความเจ็บ เพื่อดูว่าไหล่ดีขึ้นหรือแย่ลง เว็บนี้ช่วยสังเกตอาการ แต่วินิจฉัยแทนการตรวจไม่ได้</p>
+    <h1>บันทึกกายภาพ</h1>
+    <p>เลือกจุดที่เจ็บ ทำตามภาพ แล้วจดความเจ็บ เพื่อดูว่าดีขึ้นหรือแย่ลง เว็บนี้ช่วยสังเกตอาการ แต่วินิจฉัยแทนการตรวจไม่ได้</p>
   </header>
 
-  <div class="flags">
-    <h2>ถ้ามีข้อใดข้อหนึ่ง ให้พบแพทย์ก่อน อย่าเพิ่งทำท่า</h2>
-    <ul>
-      <li>เจ็บรุนแรง หรือเจ็บขึ้นมาทันที</li>
-      <li>ขยับแขนไม่ได้</li>
-      <li>ไหล่หรือแขนผิดรูป หรือบวมมาก</li>
-      <li>เหน็บชาไม่หาย หรือแขนไม่มีความรู้สึก</li>
-      <li>เริ่มเจ็บหลังล้มหรืออุบัติเหตุ</li>
-      <li>มีไข้ หรือรู้สึกไม่สบาย</li>
-      <li>ปวดรุนแรงทั้งสองไหล่</li>
-    </ul>
-    <p>เจ็บไหล่พร้อมแน่นหน้าอกหรือหายใจลำบาก โทร 1669 ทันที</p>
-  </div>
+  <nav id="regions" aria-label="เจ็บตรงไหน"></nav>
+  <div class="flags" id="flags" aria-live="polite"></div>
 
   <div id="msg" class="say bad" role="alert" hidden></div>
   <div id="pending" class="say" hidden></div>
@@ -124,7 +123,7 @@ footer .row { margin: 10px 0; }
   <div class="cols">
     <nav id="pick" aria-label="เลือกท่า"></nav>
     <main>
-      <section id="how" aria-live="polite"></section>
+      <section id="how"></section>
       <section>
         <h2 id="formTitle">บันทึกครั้งนี้</h2>
         <form id="form"></form>
@@ -145,7 +144,14 @@ footer .row { margin: 10px 0; }
 </div>
 
 <script id="logic">
-const EX_IDS = ['pendulum', 'flexion', 'scapula', 'lateral', 'anterior', 'pushup', 'band'];
+const REGION_EX = {
+  shoulder: ['pendulum', 'flexion', 'scapula', 'lateral', 'anterior', 'pushup', 'band'],
+  neck: ['neckflex', 'neckturn', 'neckside', 'chintuck'],
+  back: ['kneeroll', 'pelvic', 'child', 'seatbend', 'bridge', 'sitstand'],
+  knee: ['hamstretch', 'legraise', 'halfsquat', 'hamcurl', 'legext'],
+  foot: ['calfstretch', 'ballroll', 'towelstretch', 'calfraise', 'alphabet', 'towelcurl'],
+};
+const EX_IDS = Object.values(REGION_EX).flat();
 
 function localDate(d = new Date()) {
   const p = (n) => String(n).padStart(2, '0');
@@ -156,12 +162,14 @@ const byDate = (a, b) => a.date.localeCompare(b.date) || a.id - b.id;
 function tooMuch(e) {
   const why = [];
   if (e.during >= 5) why.push('เจ็บระหว่างทำตั้งแต่ 5/10');
+  // ต้นฉบับของเท้าไม่ยอมรับความเจ็บระหว่างทำ จึงเตือนทันทีที่เจ็บเพิ่ม
+  else if (REGION_EX.foot.includes(e.ex) && e.during > e.before) why.push('เจ็บเพิ่มขึ้นระหว่างทำ');
   if (e.settled === false) why.push('ไม่กลับมาเท่าก่อนทำใน 30 นาที');
   if (e.morning !== null && e.morning > e.before) why.push('เช้าวันถัดมาเจ็บกว่าก่อนทำ');
   return why;
 }
 
-function summary(entries) {
+function summary(entries, weeks = 2) {
   const l = [...entries].sort(byDate);
   // ครั้งที่ยังกรอกไม่ครบและยังไม่เข้าเกณฑ์ ถือว่ายังไม่รู้ผล จึงไม่ล้างคำเตือน
   const known = l.filter((e) => tooMuch(e).length || (e.morning !== null && e.settled !== null));
@@ -173,7 +181,7 @@ function summary(entries) {
     trend = diff <= -6 ? 'better' : diff >= 6 ? 'worse' : 'same';
   }
   const days = l.length ? (Date.parse(l.at(-1).date) - Date.parse(l[0].date)) / 864e5 : 0;
-  return { trend, stop, twoWeeks: days >= 14 && trend !== 'better', last: l.length ? tooMuch(l.at(-1)) : [] };
+  return { trend, stop, overdue: days >= weeks * 7 && trend !== 'better', last: l.length ? tooMuch(l.at(-1)) : [] };
 }
 
 function parseBackup(text) {
@@ -206,11 +214,33 @@ const SRC = {
   R: ['โรงพยาบาล RJAH', 'https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/'],
   O: ['AAOS OrthoInfo', 'https://www.orthoinfo.org/recovery/rotator-cuff-and-shoulder-conditioning-program'],
   N: ['NHS', 'https://www.nhs.uk/conditions/shoulder-pain/'],
+  An: ['NHS Ayrshire & Arran', 'https://www.nhsaaa.net/?p=6572'],
+  Ab: ['NHS Ayrshire & Arran', 'https://www.nhsaaa.net/?p=6553'],
+  Ak: ['NHS Ayrshire & Arran', 'https://www.nhsaaa.net/?p=6510'],
+  Ok: ['AAOS OrthoInfo', 'https://www.orthoinfo.org/en/recovery/knee-conditioning-program/'],
+  Of: ['AAOS OrthoInfo', 'https://www.orthoinfo.org/recovery/foot-and-ankle-conditioning-program'],
+  Hn: ['NHS Hampshire and Isle of Wight', 'https://hiowhealthcare.nhs.uk/msk/self-help/neck'],
+  Nn: ['NHS', 'https://www.nhs.uk/conditions/neck-pain/'],
+  Nb: ['NHS', 'https://www.nhs.uk/conditions/back-pain/'],
+  Nk: ['NHS', 'https://www.nhs.uk/conditions/knee-pain/'],
+  Nh: ['NHS ส้นเท้า', 'https://www.nhs.uk/conditions/heel-pain/'],
+  Na: ['NHS ข้อเท้า', 'https://www.nhs.uk/conditions/foot-pain/ankle-pain/'],
 };
 const link = (k) => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
 
-// ชิ้นส่วนภาพ: b = ตัว, m = ส่วนที่ขยับ, g = ตำแหน่งก่อนหน้า, t = สิ่งของ, a = ลูกศร, r = ยางยืด
-const P = (c, d) => `<path class="${c}" d="${d}"/>`;
+// ชิ้นส่วนภาพ: b = ตัว, m = ส่วนที่ขยับ, g = ตำแหน่งก่อนหน้า, t = สิ่งของ, a = ลูกศร, r = ยางยืด, x = มีเฉพาะในภาพนิ่ง
+// แปลง H/V เป็น L เพื่อให้ทุกจังหวะของท่าเดียวกันมีโครงเส้นเหมือนกัน จะได้ขยับต่อกันได้
+function toL(d) {
+  let x, y;
+  return d.replace(/([A-Z])([^A-Z]*)/g, (_, c, a) => {
+    const n = a.match(/-?[\d.]+/g) ?? [];
+    if (c === 'H') x = n.at(-1);
+    else if (c === 'V') y = n.at(-1);
+    else { if (n.length) [x, y] = n.slice(-2); return c + a; }
+    return `L${x} ${y}`;
+  });
+}
+const P = (c, d) => `<path class="${c}" d="${toL(d)}"/>`;
 const H = (x, y) => `<circle class="h" cx="${x}" cy="${y}" r="10"/>`;
 const bend = P('t', 'M118 88H154M148 88V132M10 134H154') + P('b', 'M58 76L65 103L58 129M58 76L98 56L115 72L126 83') + H(114, 45);
 const lie = P('t', 'M8 114H154') + P('b', 'M46 102H92L146 104') + H(27, 100);
@@ -221,8 +251,56 @@ const top2 = P('b', 'M56 84H104') + H(80, 82) + P('b', 'M80 74V71');
 const door = P('t', 'M14 36V92') + `<circle cx="18" cy="64" r="4" fill="#10302b"/>`;
 const stick = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#e0a800" stroke="#10302b" stroke-width="2"/>`;
 
+const floor = P('t', 'M10 136H154');
+const bust = '<path class="h" d="M78 92Q96 94 96 114V136H60V114Q60 94 78 92Z"/>';
+const bustB = P('b', 'M46 134V108Q46 100 56 99H104Q114 100 114 108V134') + '<path class="h" d="M50 100H110V136H50Z"/>';
+const side = (deg, c = '') => `<g class="f ${c}" transform="rotate(${deg} 78 92)"><path d="M78 92V72" stroke-width="13"/><ellipse cx="82" cy="50" rx="18" ry="21"/><path d="M98 44L108 53L98 57Z"/></g>`;
+const tilt = (deg, c = '') => `<g class="f ${c}" transform="rotate(${deg} 80 96)"><path d="M80 94V72" stroke-width="13"/><ellipse cx="80" cy="50" rx="17" ry="21"/></g>`;
+const above = (deg, c = '') => (c ? '' : P('b', 'M36 86H124')) + `<g class="f ${c}" transform="rotate(${deg} 80 82)"><ellipse cx="80" cy="80" rx="17" ry="20"/><path d="M75 61L80 51L85 61Z"/></g>`;
+const nod = (deg, c = '') => (c ? '' : P('t', 'M8 118H154') + P('b w', 'M76 104H150') + '<rect x="46" y="106" width="22" height="10" rx="4" fill="#e0a800"/>')
+  + `<g class="f ${c}" transform="rotate(${deg} 58 98)"><path d="M58 100H72" stroke-width="13"/><ellipse cx="38" cy="94" rx="21" ry="17"/><path d="M34 78L42 67L46 79Z"/></g>`;
+const supine = P('t', 'M22 6H138V136H22Z') + '<path class="h" d="M62 48H98L94 88H66Z"/>' + P('b', 'M62 52L50 70L72 72M98 52L110 70L88 72') + H(80, 28);
+const crook = P('t', 'M8 114H154') + H(27, 100) + P('b', 'M92 103L114 72L132 105');
+const chair = floor + P('t', 'M38 44V134M38 91H74V134');
+const lowChair = floor + P('t', 'M38 56V134M38 101H72V134');
+const seated = P('b', 'M56 82H90V128');
+const chairR = floor + P('t', 'M124 60V134M124 98H150V134');
+const holdChair = chairR + H(82, 22) + P('b', 'M80 82V42L122 60');
+const prop = P('t', 'M8 116H156') + H(36, 62) + P('b', 'M58 108H40L44 80L88 104L112 74L128 106');
+const longsit = floor + H(56, 62) + P('b', 'M54 82L50 124H128');
+const ball = (x, c = '') => `<circle class="${c}" cx="${x}" cy="123" r="11" fill="#e0a800"/>`;
+
+const REGION = {
+  shoulder: { name: 'ไหล่', weeks: 2, flagSrc: ['N'],
+    flags: ['เจ็บรุนแรง หรือเจ็บขึ้นมาทันที', 'ขยับแขนไม่ได้', 'ไหล่หรือแขนผิดรูป หรือบวมมาก', 'เหน็บชาไม่หาย หรือแขนไม่มีความรู้สึก', 'เริ่มเจ็บหลังล้มหรืออุบัติเหตุ', 'มีไข้ หรือรู้สึกไม่สบาย', 'ปวดรุนแรงทั้งสองไหล่'],
+    sos: 'เจ็บไหล่พร้อมแน่นหน้าอกหรือหายใจลำบาก โทร 1669 ทันที',
+    note: 'ท่าเหล่านี้ใช้กับอาการปวดไหล่ทั่วไป ไม่ได้เจาะจงว่าเจ็บด้านหน้า',
+    rule: ['R', 'ใช้เกณฑ์ 30 นาทีและเช้าวันถัดมาเหมือนกัน', 'O', 'เข้มกว่า คือไม่ควรเจ็บเลย ถ้าไม่มั่นใจให้ยึดแบบไม่เจ็บ'] },
+  neck: { name: 'คอ', weeks: 3, flagSrc: ['Hn', 'Nn'],
+    flags: ['ปวดหัว คอ หรือแขนรุนแรงตลอดเวลา หรือปวดจนนอนไม่ได้', 'แขนหรือขาอ่อนแรง ชา เหน็บ หรือแขนเย็น', 'มีไข้ ไม่สบาย หรือน้ำหนักลดโดยไม่รู้สาเหตุ', 'เริ่มเจ็บหลังอุบัติเหตุรุนแรงหรือตกจากที่สูง หรือเคยผ่าตัดคอ', 'เคยเป็นมะเร็ง วัณโรค ข้ออักเสบเรื้อรัง หรือภูมิคุ้มกันต่ำ'],
+    sos: 'แขนหรือขาอ่อนแรงทั้งสองข้าง หรือเริ่มกลั้นปัสสาวะอุจจาระไม่ได้ ไปห้องฉุกเฉินหรือโทร 1669 ทันที',
+    note: 'ถ้าเวียนหัวระหว่างทำท่าใด ให้หยุดและปรึกษาแพทย์หรือนักกายภาพ',
+    rule: ['An', 'ใช้เกณฑ์ 30 นาทีและเช้าวันถัดมาเหมือนกัน'] },
+  back: { name: 'หลังส่วนล่าง', weeks: 3, flagSrc: ['Nb'],
+    flags: ['มีไข้ หนาวสั่น หรือรู้สึกไม่สบาย', 'ปวดรุนแรงขึ้นมาทันที หรือแย่ลงเร็ว', 'น้ำหนักลดโดยไม่ได้ตั้งใจ', 'มีก้อนหรือบวมที่หลัง หรือหลังผิดรูป', 'พักแล้วไม่ดีขึ้น หรือปวดมากตอนกลางคืน', 'ปวดขึ้นเวลาไอ จาม หรือเบ่งถ่าย', 'ปวดหลังส่วนบนระหว่างสะบัก'],
+    sos: 'ปวด ชา หรืออ่อนแรงที่ขาทั้งสองข้าง ชารอบอวัยวะเพศหรือก้น ปัสสาวะอุจจาระหรือความรู้สึกทางเพศผิดปกติ แน่นหน้าอก หรือปวดหลังอุบัติเหตุรุนแรง ไปห้องฉุกเฉินหรือโทร 1669 ทันที',
+    note: 'ถ้าเพิ่งปวด ให้เริ่มจาก 4 ท่าแรก ส่วนยกก้นและลุกนั่งไว้ทำเมื่ออาการเบาลงแล้ว',
+    rule: ['Ab', 'ใช้เกณฑ์ 30 นาทีเหมือนกัน แต่บอกว่าวันถัดมาอาจปวดบ้างถ้าไม่ชินกับการออกกำลังกาย เว็บนี้จึงเตือนไวกว่า'] },
+  knee: { name: 'เข่า', weeks: 3, flagSrc: ['Nk'],
+    flags: ['ปวดเข่ามาก', 'ขยับเข่าหรือลงน้ำหนักไม่ได้', 'เข่าบวมมากหรือผิดรูป', 'เข่าล็อก ทรุด หรือมีเสียงคลิกพร้อมเจ็บ', 'มีไข้ร่วมกับเข่าแดงหรือร้อน'],
+    sos: 'แน่นหน้าอกหรือหายใจลำบาก โทร 1669 ทันที',
+    note: 'ต้นฉบับของท่าเข่าบอกว่าไม่ควรเจ็บระหว่างทำ ถ้าเจ็บให้หยุดและปรึกษาแพทย์หรือนักกายภาพ',
+    rule: ['Ak', 'ผ่อนกว่า คือยอมให้เจ็บได้ถึง 5 และเช้าวันถัดมาปวดเพิ่มได้ไม่เกิน 60 นาที', 'Ok', 'เข้มกว่า คือไม่ควรเจ็บเลย ถ้าไม่มั่นใจให้ยึดแบบไม่เจ็บ'] },
+  foot: { name: 'ข้อเท้า ฝ่าเท้า', weeks: 2, flagSrc: ['Nh', 'Na'],
+    flags: ['ปวดรุนแรง โดยเฉพาะหลังบาดเจ็บ', 'เดินไม่ได้ เขย่งไม่ได้ หรือขึ้นบันไดไม่ได้', 'ข้อเท้าหรือเท้าผิดรูป หรือบิดผิดมุม', 'ได้ยินเสียงดังเป๊าะหรือกรอบแกรบตอนบาดเจ็บ', 'บวมและช้ำที่น่องหรือข้อเท้า', 'ปวดจนหน้ามืด เวียนหัว หรือคลื่นไส้', 'เท้าชาหรือเหน็บ', 'เป็นเบาหวานและเจ็บเท้า'],
+    sos: 'แน่นหน้าอกหรือหายใจลำบาก โทร 1669 ทันที',
+    note: 'ต้นฉบับของท่าเท้าบอกว่าไม่ควรเจ็บระหว่างทำ ถ้าเจ็บให้หยุดและปรึกษาแพทย์หรือนักกายภาพ',
+    rule: ['Of', 'และ', 'Nh', 'บอกว่าไม่ควรเจ็บเลยระหว่างทำ เว็บนี้จึงเตือนทันทีที่เจ็บกว่าก่อนทำ แม้ยังไม่ถึง 5'] },
+};
+const regionOf = (ex) => Object.keys(REGION_EX).find((k) => REGION_EX[k].includes(ex));
+
 const EX = {
-  pendulum: { name: 'แกว่งแขน', en: 'Pendulum', src: ['A', 'O'], sets: 1, reps: 15,
+  pendulum: { seq: [1, 3], flow: true, extra: [bend + P('m', 'M98 56L80 101')], name: 'แกว่งแขน', en: 'Pendulum', src: ['A', 'O'], sets: 1, reps: 15,
     need: 'เก้าอี้หรือโต๊ะที่มั่นคง',
     dose: 'เริ่มทิศทางละ 15 ครั้ง 1 เซ็ต แล้วค่อยเพิ่มเป็น 3 เซ็ต',
     care: 'อย่างอหลัง และอย่าล็อกเข่า',
@@ -230,7 +308,7 @@ const EX = {
       [bend + P('m', 'M98 56V104'), 'โน้มตัวไปข้างหน้า มือข้างที่ไม่เจ็บจับโต๊ะ ปล่อยแขนข้างที่เจ็บห้อยตรง'],
       [bend + P('m g', 'M98 56L80 101') + P('m', 'M98 56L113 102') + P('a', 'M82 117Q98 124 113 115'), 'แกว่งแขนเบา ๆ ไปหน้าและหลัง จากนั้นแกว่งไปซ้ายและขวา'],
       [bend + P('m', 'M98 56V102') + P('a', 'M88 111A14 6 0 1 0 104 110'), 'วาดวงกลมตามเข็มนาฬิกา แล้วทวนเข็มนาฬิกา']] },
-  flexion: { name: 'นอนหงาย ถือไม้เท้ายกแขน', en: 'Assisted flexion', src: ['A'], sets: 1, reps: 15,
+  flexion: { seq: [0, 3, 1, 2, 1, 3], extra: [lie + P('m', 'M46 98L72 60') + stick(72, 60)], name: 'นอนหงาย ถือไม้เท้ายกแขน', en: 'Assisted flexion', src: ['A'], sets: 1, reps: 15,
     need: 'ไม้เท้า (วงกลมสีเหลืองในภาพคือไม้เท้าที่มองจากปลาย)',
     dose: '15 ครั้ง วันละ 3 รอบ แล้วค่อยเพิ่มเป็นรอบละ 3 เซ็ต',
     care: 'ไปไกลเท่าที่ความเจ็บยอมให้ไป ไม่ต้องฝืน',
@@ -264,18 +342,139 @@ const EX = {
     dose: '8 ครั้ง 3 เซ็ต พัก 1 นาทีระหว่างเซ็ต',
     care: 'ลำตัวยืดตรงตลอด และศอกอยู่ต่ำกว่าไหล่',
     frames: [
-      [wall + P('b', 'M70 128L80 88L90 48') + H(94, 29) + P('m', 'M90 48L136 54'), 'วางมือบนกำแพง กว้างกว่าไหล่เล็กน้อย ปลายมือหันออกนิดหน่อย'],
+      [wall + P('b', 'M70 128L80 88L90 48') + H(94, 29) + P('m', 'M90 48L113 51L136 54'), 'วางมือบนกำแพง กว้างกว่าไหล่เล็กน้อย ปลายมือหันออกนิดหน่อย'],
       [wall + P('m g', 'M90 48L136 54') + P('b', 'M70 128L89 90L108 53') + H(117, 36) + P('m', 'M108 53L119 73L136 58') + P('a', 'M72 62L90 66'), 'งอศอก โน้มทั้งตัวเข้าหากำแพง แล้วดันกลับ']] },
-  band: { name: 'หมุนไหล่ออกด้วยยางยืด', en: 'External rotation', src: ['O'], sets: 3, reps: 8,
+  band: { seq: [0, 2, 1, 2], extra: [door + P('r', 'M20 64L104 50') + top2 + P('m', 'M104 86L104 50')], name: 'หมุนไหล่ออกด้วยยางยืด', en: 'External rotation', src: ['O'], sets: 3, reps: 8,
     need: 'ยางยืดผูกเป็นห่วงยาวราว 90 ซม. คล้องลูกบิดหรือหลักที่มั่นคง',
     dose: '8 ครั้ง 3 เซ็ต สัปดาห์ละ 3 วัน แล้วค่อยเพิ่มเป็นเซ็ตละ 12 ครั้ง',
     care: 'ศอกแนบลำตัวตลอด และบีบสะบักเข้าหากัน',
     frames: [
       [door + P('r', 'M20 64H76') + top2 + P('m', 'M104 86L76 64'), 'มองจากด้านบน: งอศอกแนบลำตัว มือจับยางยืดไว้หน้าท้อง'],
       [door + P('r', 'M20 64L132 62') + top2 + P('m g', 'M104 86L76 64') + P('m', 'M104 86L132 62') + P('a', 'M82 46Q104 34 126 46'), 'ค่อย ๆ หมุนแขนออกด้านนอก แล้วกลับช้า ๆ']] },
+  // คอ
+  neckflex: { seq: [0, 1, 0, 2], name: 'ก้มและเงยคอ', en: 'Active flexion/extension', src: ['An'], sets: 1, reps: 20,
+    need: 'เก้าอี้', dose: 'ค้างข้างละ 5 วินาที 20 ครั้ง วันละ 3 รอบ', care: 'ไปเท่าที่สบายพอ ถ้าเวียนหัวให้หยุดทันที',
+    frames: [
+      [bust + side(0), 'นั่ง ศีรษะตั้งตรง'],
+      [bust + side(0, 'g') + side(32) + P('a', 'M100 18Q124 20 134 40'), 'ก้มคางเข้าหาอก ค้าง 5 วินาที แล้วกลับมาตั้งตรง'],
+      [bust + side(0, 'g') + side(-28) + P('a', 'M62 20Q42 20 32 36'), 'เงยหน้ามองเพดานเท่าที่ไหว ค้าง 5 วินาที แล้วกลับ']] },
+  neckturn: { seq: [0, 1, 0, 2], name: 'หันคอซ้ายขวา', en: 'Active rotation', src: ['An'], sets: 1, reps: 20,
+    need: 'เก้าอี้', dose: 'ค้างข้างละ 5 วินาที 20 ครั้ง วันละ 3 รอบ', care: 'ถ้าเวียนหัวให้หยุดทันที',
+    frames: [
+      [above(0), 'มองจากด้านบน: นั่ง ศีรษะตั้งตรง'],
+      [above(0, 'g') + above(62) + P('a', 'M92 34Q116 38 122 58'), 'หันมองข้ามไหล่ขวา ค้าง 5 วินาที แล้วกลับ'],
+      [above(0, 'g') + above(-62) + P('a', 'M68 34Q44 38 38 58'), 'หันมองข้ามไหล่ซ้าย ค้าง 5 วินาที แล้วกลับ']] },
+  neckside: { seq: [0, 1, 0, 2], name: 'เอียงคอซ้ายขวา', en: 'Active side flexion', src: ['An'], sets: 1, reps: 20,
+    need: 'เก้าอี้', dose: 'ค้างข้างละ 5 วินาที 20 ครั้ง วันละ 3 รอบ', care: 'ถ้าเวียนหัวให้หยุดทันที',
+    frames: [
+      [bustB + tilt(0), 'มองจากด้านหลัง: นั่ง ศีรษะตั้งตรง'],
+      [bustB + tilt(0, 'g') + tilt(-26) + P('a', 'M68 18Q46 20 36 36'), 'เอียงหูซ้ายเข้าหาไหล่ซ้าย ค้าง 5 วินาที แล้วกลับ'],
+      [bustB + tilt(0, 'g') + tilt(26) + P('a', 'M92 18Q114 20 124 36'), 'เอียงหูขวาเข้าหาไหล่ขวา ค้าง 5 วินาที แล้วกลับ']] },
+  chintuck: { name: 'นอนหงาย พยักหน้าเก็บคาง', en: 'Chin tuck in lying', src: ['An'], sets: 3, reps: 60, unit: 'วินาที',
+    need: 'ผ้าขนหนูพับรองใต้ท้ายทอย (สีเหลืองในภาพ)', dose: 'ทำต่อเนื่อง 60 วินาที 3 เซ็ต วันละ 3 รอบ',
+    care: 'พยักแค่ราว 2 ซม. ลิ้นแตะเพดานปาก ปิดริมฝีปาก ฟันไม่ขบกัน ถ้าเวียนหัวให้หยุดทันที',
+    frames: [
+      [nod(0), 'นอนหงาย หนุนผ้าขนหนูใต้ท้ายทอย ศีรษะตรง'],
+      [nod(0, 'g') + nod(14) + P('a', 'M34 58Q50 52 64 62'), 'พยักหน้าช้า ๆ เหมือนตอบว่าใช่ เล็กน้อยพอ แล้วกลับ']] },
+  // หลังส่วนล่าง
+  kneeroll: { seq: [1, 0, 2, 0], flow: true, name: 'นอนหงาย กลิ้งเข่าซ้ายขวา', en: 'Lumbar knee rolling', src: ['Ab'], sets: 1, reps: 60, unit: 'วินาที',
+    need: 'ที่นอนราบ', dose: 'ทำต่อเนื่อง 60 วินาที วันละ 4 รอบ', care: 'เกร็งหน้าท้องเบา ๆ เพื่อคุมการเคลื่อนไหว',
+    frames: [
+      [supine + P('m', 'M72 88V105V122M88 88V105V122'), 'มองจากด้านบน: นอนหงาย แขนพักบนอก ชันเข่า เท้าราบกับพื้น'],
+      [supine + P('m', 'M72 88L44 100L66 122M88 88L60 104L82 122') + P('a', 'M46 78Q32 82 28 96'), 'กลิ้งเข่าทั้งสองไปข้างหนึ่งเบา ๆ'],
+      [supine + P('m', 'M72 88L100 104L78 122M88 88L116 100L94 122') + P('a', 'M114 78Q128 82 132 96'), 'แล้วกลิ้งไปอีกข้าง สลับกัน']] },
+  pelvic: { name: 'นอนหงาย กดหลังแนบพื้น', en: 'Pelvic rocking', src: ['Ab'], sets: 1, reps: 5,
+    need: 'ที่นอนราบ', dose: '5 ถึง 10 ครั้ง วันละ 3 รอบ', care: 'หายใจออกตอนกดหลังลง',
+    frames: [
+      [crook + P('m', 'M46 102Q70 90 92 102'), 'นอนหงาย ชันเข่า เท้าราบกับพื้น มือวางบนอก'],
+      [crook + P('m', 'M46 104Q70 104 92 104') + P('a', 'M70 76V94'), 'หายใจออก กดหลังให้แนบพื้น ค้างไม่กี่วินาที แล้วกลับ']] },
+  child: { name: 'คุกเข่า นั่งลงหาส้นเท้า', en: "Child's pose", src: ['Ab'], sets: 1, reps: 5,
+    need: 'พื้นที่มั่นคง', dose: 'ค้าง 10 วินาที 5 ครั้ง วันละ 3 ถึง 4 รอบ', care: 'ลงแค่พอรู้สึกตึงที่หลัง',
+    frames: [
+      [P('t', 'M10 136H154') + P('b', 'M56 90V129H26') + H(122, 78) + P('m', 'M56 90L104 88V129'), 'ตั้งเข่าและมือบนพื้น'],
+      [P('t', 'M10 136H154') + P('b', 'M40 110L76 127L46 129') + H(106, 112) + P('m', 'M40 110L88 106L128 129') + P('a', 'M62 82Q46 82 38 94'), 'เหยียดแขนไปข้างหน้า ค่อย ๆ หย่อนก้นลงหาส้นเท้า ค้างไว้']] },
+  seatbend: { name: 'นั่งก้มตัวหาพื้น', en: 'Forward bend in sitting', src: ['Ab'], sets: 1, reps: 10,
+    need: 'เก้าอี้ที่มั่นคง', dose: 'ค้าง 5 วินาที 10 ครั้ง วันละ 3 ถึง 4 รอบ', care: 'ก้มช้า ๆ เท่าที่ไหว',
+    frames: [
+      [chair + seated + H(60, 23) + P('m', 'M56 82L58 42M58 46L66 78'), 'นั่งบนเก้าอี้ เท้าวางราบกับพื้น'],
+      [chair + seated + H(113, 64) + P('m', 'M56 82L94 62M94 62L102 104') + P('a', 'M80 30Q104 30 116 46'), 'ค่อย ๆ ก้มตัวลงหาพื้น ค้างไว้ แล้วกลับช้า ๆ']] },
+  bridge: { name: 'นอนหงาย ยกก้น', en: 'Bridging', src: ['Ab'], sets: 1, reps: 15,
+    need: 'พื้นราบ', dose: 'ค้างไม่กี่วินาที 15 ครั้ง แล้วค่อยเพิ่มเป็น 3 เซ็ต', care: 'เริ่มท่านี้เมื่ออาการปวดเบาลงแล้ว',
+    frames: [
+      [crook + P('m', 'M46 103H92'), 'นอนหงาย ชันเข่า แขนข้างลำตัว กดหลังให้แนบพื้นก่อน'],
+      [P('t', 'M8 114H154') + H(27, 100) + P('b', 'M88 78L122 68L132 105') + P('m', 'M46 103L88 78') + P('a', 'M94 108V92'), 'ดันส้นเท้า ยกก้นขึ้น ค้างไว้ แล้วกลับ']] },
+  sitstand: { name: 'ลุกนั่งจากเก้าอี้', en: 'Sit to stand', src: ['Ab'], sets: 1, reps: 15,
+    need: 'เก้าอี้ที่มั่นคง', dose: '15 ครั้ง แล้วค่อยเพิ่มเป็น 3 เซ็ต', care: 'เริ่มท่านี้เมื่ออาการปวดเบาลงแล้ว',
+    frames: [
+      [lowChair + P('b', 'M56 94H86V129') + H(58, 39) + P('m', 'M56 94L57 58'), 'นั่งขอบเก้าอี้ เท้ากว้างเท่าสะโพก แขนไขว้บนอก'],
+      [lowChair + P('b', 'M56 94H86V129') + H(88, 47) + P('m', 'M56 94L78 65') + P('a', 'M66 34Q80 26 96 30'), 'โน้มตัวไปข้างหน้า'],
+      [lowChair + P('b', 'M84 66L87 97L86 129') + H(85, 12) + P('m', 'M84 66V30') + P('a', 'M112 84V52'), 'ลุกขึ้นยืนตรง เกร็งก้น แล้วค่อย ๆ นั่งลง']] },
+  // เข่า
+  hamstretch: { seq: [0, 2, 1, 2], extra: [lie + P('m', 'M92 100L83 64L102 36') + P('b', 'M50 98L86 77')], name: 'นอนหงาย ยืดหลังต้นขา', en: 'Supine hamstring stretch', src: ['Ok'], sets: 1, reps: 2,
+    need: 'พื้นราบ ใช้ผ้าขนหนูคล้องขาช่วยดึงได้', dose: 'ค้าง 30 ถึง 60 วินาที ข้างละ 2 ถึง 3 ครั้ง สัปดาห์ละ 4 ถึง 5 วัน',
+    care: 'อย่าจับดึงที่ข้อเข่า',
+    frames: [
+      [lie + P('m', 'M92 100L78 66L108 58') + P('b', 'M50 98L84 78'), 'นอนหงาย ดึงเข่าข้างหนึ่งเข้าหาอก มือประสานหลังต้นขา'],
+      [lie + P('m g', 'M92 100L78 66L108 58') + P('m', 'M92 100L87 63L82 26') + P('b', 'M50 98L88 76') + P('a', 'M70 40Q60 42 52 50'), 'เหยียดขาขึ้น แล้วดึงเบา ๆ เข้าหาศีรษะ ค้างไว้']] },
+  legraise: { name: 'ยกขาตรง', en: 'Straight-leg raise', src: ['Ok'], sets: 3, reps: 10,
+    need: 'พื้นราบ', dose: 'ค้าง 5 วินาที 10 ครั้ง 3 เซ็ต สัปดาห์ละ 4 ถึง 5 วัน', care: 'อย่าเกร็งคอและไหล่',
+    frames: [
+      [prop + P('m', 'M88 104L148 107'), 'นอนยันศอก ชันเข่าอีกข้าง ขาข้างที่เจ็บเหยียดตรง'],
+      [prop + P('m g', 'M88 104L148 107') + P('m', 'M88 104L146 89') + P('a', 'M154 106V90'), 'เกร็งต้นขา ยกขาตรงขึ้น 15 ถึง 25 ซม. ค้างไว้ แล้ววางลง']] },
+  halfsquat: { name: 'ย่อตัวครึ่งเดียว', en: 'Half squat', src: ['Ok'], sets: 3, reps: 10,
+    need: 'เก้าอี้หรือกำแพงไว้จับทรงตัว', dose: 'ค้าง 5 วินาที 10 ครั้ง 3 เซ็ต สัปดาห์ละ 4 ถึง 5 วัน',
+    care: 'อย่าก้มตัวไปข้างหน้า ลงน้ำหนักที่ส้นเท้า',
+    frames: [
+      [floor + H(82, 22) + P('b', 'M80 82V42L112 54') + P('m', 'M80 82L82 106L80 129H90'), 'ยืนแยกเท้ากว้างเท่าไหล่ เหยียดแขนไปข้างหน้า'],
+      [floor + H(86, 44) + P('b', 'M68 102L80 63L112 70') + P('m', 'M68 102L92 109L80 129H90') + P('a', 'M46 70V94'), 'ย่อสะโพกลงราว 25 ซม. เหมือนจะนั่งเก้าอี้ ค้างไว้ แล้วดันส้นเท้ายืนขึ้น']] },
+  hamcurl: { seq: [0, 2, 1, 2], extra: [holdChair + P('b', 'M80 82V129H90') + P('m', 'M76 82V106L58 124')], name: 'ยืนงอเข่าไปด้านหลัง', en: 'Hamstring curl', src: ['Ok'], sets: 3, reps: 10,
+    need: 'พนักเก้าอี้หรือกำแพงไว้จับ', dose: 'ค้าง 5 วินาที 10 ครั้ง 3 เซ็ต สัปดาห์ละ 4 ถึง 5 วัน',
+    care: 'กระดกปลายเท้า เข่าสองข้างชิดกัน งอเท่าที่ไม่เจ็บ',
+    frames: [
+      [holdChair + P('b', 'M80 82V129H90') + P('m', 'M76 82V106V129'), 'ยืนจับพนักเก้าอี้'],
+      [holdChair + P('b', 'M80 82V129H90') + P('m', 'M76 82V106L50 98') + P('a', 'M54 126Q40 118 42 106'), 'งอเข่าข้างที่เจ็บ ยกส้นเท้าขึ้นด้านหลัง ค้างไว้ แล้ววางลง']] },
+  legext: { seq: [0, 2, 1, 2], extra: [chair + H(60, 23) + P('b', 'M58 42L56 82H90') + P('m', 'M90 83L123 114')], name: 'นั่งเหยียดเข่า', en: 'Leg extension', src: ['Ok'], sets: 3, reps: 10,
+    need: 'เก้าอี้', dose: 'ค้าง 5 วินาที 10 ครั้ง 3 เซ็ต สัปดาห์ละ 4 ถึง 5 วัน', care: 'ยกช้า ๆ อย่าเหวี่ยงขา',
+    frames: [
+      [chair + H(60, 23) + P('b', 'M58 42L56 82H90') + P('m', 'M90 83V128'), 'นั่งตัวตรงบนเก้าอี้'],
+      [chair + H(60, 23) + P('b', 'M58 42L56 82H90') + P('m g', 'M90 83V128') + P('m', 'M90 82L133 76') + P('a', 'M106 122Q128 114 134 94'), 'เกร็งต้นขา เหยียดเข่ายกขาขึ้นให้สูงเท่าที่ไหว ค้างไว้ แล้ววางลง']] },
+  // ข้อเท้าและฝ่าเท้า
+  calfstretch: { name: 'ยืดน่องกับกำแพง', en: 'Heel cord stretch', src: ['Of'], sets: 2, reps: 10,
+    need: 'กำแพง', dose: 'ค้าง 30 วินาที พัก 30 วินาที 10 ครั้ง 2 เซ็ต สัปดาห์ละ 6 ถึง 7 วัน',
+    care: 'ส้นเท้าทั้งสองติดพื้นตลอด อย่าแอ่นหลัง',
+    frames: [
+      [wall + H(84, 23) + P('b', 'M96 129L98 104L78 82L80 42L136 50') + P('m', 'M78 82L42 129H52'), 'หันหน้าเข้ากำแพง ขาข้างที่เจ็บเหยียดตรงไว้ด้านหลัง ปลายเท้าชี้เข้าในเล็กน้อย'],
+      [wall + H(100, 25) + P('b', 'M96 129L110 106L92 84L96 44L136 50') + P('m g', 'M78 82L42 129') + P('m', 'M92 84L42 129H52') + P('a', 'M54 78H74'), 'ดันสะโพกเข้าหากำแพงจนตึงที่น่อง ค้างไว้']] },
+  ballroll: { flow: true, name: 'คลึงฝ่าเท้าด้วยลูกบอล', en: 'Golf ball roll', src: ['Of'], sets: 1, reps: 120, unit: 'วินาที',
+    need: 'เก้าอี้ และลูกกอล์ฟ ลูกเทนนิส หรือขวดน้ำแช่แข็ง', dose: 'คลึง 2 นาที ทุกวัน', care: 'นั่งตัวตรง ให้เท้าอยู่ใกล้เก้าอี้',
+    frames: [
+      [floor + ball(104) + P('m w', 'M52 20V98L112 106'), 'นั่งเก้าอี้ วางลูกบอลไว้ใต้อุ้งเท้าข้างที่เจ็บ'],
+      [floor + ball(104, 'g') + ball(78) + P('m w', 'M52 20V98L112 106') + P('a', 'M108 88H80'), 'กลิ้งลูกบอลไปมาใต้อุ้งเท้า']] },
+  towelstretch: { name: 'นั่งดึงปลายเท้าด้วยผ้า', en: 'Towel stretch', src: ['Of'], sets: 2, reps: 10,
+    need: 'ผ้าขนหนู (สีเหลืองในภาพ)', dose: 'ค้าง 30 วินาที พัก 30 วินาที 10 ครั้ง 2 เซ็ต สัปดาห์ละ 6 ถึง 7 วัน',
+    care: 'นั่งตัวตรง เข่าเหยียดตรง',
+    frames: [
+      [longsit + P('b', 'M54 84L92 98') + P('r', 'M92 98L134 102') + P('m', 'M128 124L133 102'), 'นั่งเหยียดขาบนพื้น คล้องผ้าที่ปลายเท้าข้างที่เจ็บ จับปลายผ้าทั้งสอง'],
+      [longsit + P('b', 'M54 84L80 96') + P('r', 'M80 96L120 103') + P('m g', 'M128 124L133 102') + P('m', 'M128 124L119 104') + P('a', 'M118 82H98'), 'ดึงผ้าเข้าหาตัวจนตึงที่น่อง ค้างไว้']] },
+  calfraise: { name: 'ยืนเขย่งปลายเท้า', en: 'Calf raise', src: ['Of'], sets: 2, reps: 10,
+    need: 'พนักเก้าอี้หรือกำแพงไว้จับ', dose: '10 ครั้ง 2 เซ็ต สัปดาห์ละ 6 ถึง 7 วัน',
+    care: 'เริ่มจากเขย่งสองขา แล้วค่อยถ่ายน้ำหนักไปขาข้างที่เจ็บ',
+    frames: [
+      [holdChair + P('m', 'M80 82V129H92'), 'ยืนจับพนักเก้าอี้ ลงน้ำหนักสองเท้าเท่ากัน ขาเหยียดตรง'],
+      [chairR + H(82, 10) + P('b', 'M80 70V30L122 60') + P('m', 'M80 70V117L92 129') + P('a', 'M60 126V106'), 'ยกส้นเท้าขึ้นให้สูงเท่าที่ไหว แล้ววางลง']] },
+  alphabet: { flow: true, name: 'วาดตัวอักษรด้วยเท้า', en: 'Ankle range of motion', src: ['Of'], sets: 2, reps: 1,
+    need: 'เก้าอี้สูงพอให้เท้าลอยจากพื้น', dose: 'เขียน A ถึง Z ในอากาศ 2 เซ็ต ทุกวัน', care: 'ขยับน้อย ๆ ใช้แค่เท้าและข้อเท้า',
+    frames: [
+      [P('b w', 'M46 16V84') + P('m w', 'M46 90L98 98'), 'นั่งให้เท้าลอยจากพื้น'],
+      [P('b w', 'M46 16V84') + P('m w g', 'M46 90L98 98') + P('m w', 'M46 90L94 74') + P('t x', 'M114 92L126 58L138 92M118 80H134'), 'ใช้นิ้วโป้งเท้านำ เขียนตัวอักษรทีละตัวในอากาศ']] },
+  towelcurl: { name: 'ใช้นิ้วเท้าขยุ้มผ้า', en: 'Towel curls', src: ['Of'], sets: 1, reps: 20,
+    need: 'เก้าอี้ และผ้าขนหนูผืนเล็ก (สีเหลืองในภาพ)', dose: '20 ครั้ง ทุกวัน', care: 'ถ้าง่ายไป วางของหนักเล็กน้อยไว้ที่ปลายผ้า',
+    frames: [
+      [floor + P('r', 'M70 128H80H90H100H110H120H150') + P('b w', 'M46 20V108L88 114') + P('m w', 'M92 115L108 117'), 'นั่ง วางเท้าราบ ปูผ้าไว้ข้างหน้า'],
+      [floor + P('r', 'M82 128L90 119L98 128L106 119L114 128L122 120L136 128') + P('b w', 'M46 20V106L86 106') + P('m w', 'M90 107L104 118') + P('a', 'M148 104H124'), 'ใช้นิ้วเท้าจิกกลางผ้า ดึงเข้าหาตัว แล้วคลาย']] },
 };
 
-const KEY = 'physio-shoulder';
+const KEY = 'physio-shoulder'; // ใช้ชื่อเดิม เพื่อให้บันทึกเก่ายังอยู่
 let entries = [], broken = false, cur = 'pendulum', editing = null;
 
 function say(text) { $('#msg').textContent = text; $('#msg').hidden = !text; }
@@ -303,20 +502,78 @@ function scale(name, legend, hint, unknown) {
     ? `<label class="unk"><input type="radio" name="${name}" value="" checked>${unknown}</label>` : ''}</div></fieldset>`;
 }
 
+function renderRegion() {
+  const now = regionOf(cur), g = REGION[now];
+  $('#regions').innerHTML = Object.keys(REGION).map((k) =>
+    `<button type="button" data-region="${k}" aria-pressed="${k === now}">${REGION[k].name}</button>`).join('');
+  $('#flags').innerHTML = `<h2>${g.name}: ถ้ามีข้อใดข้อหนึ่ง ให้พบแพทย์ก่อน อย่าเพิ่งทำท่า</h2>
+    <ul>${g.flags.map((t) => `<li>${t}</li>`).join('')}</ul><p>${g.sos}</p><small>รายการจาก ${g.flagSrc.map(link).join(' และ ')}</small>`;
+}
+
 function renderPick() {
-  $('#pick').innerHTML = EX_IDS.map((k) => {
+  $('#pick').innerHTML = REGION_EX[regionOf(cur)].map((k) => {
     const n = entries.filter((e) => e.ex === k).length;
     return `<button type="button" data-ex="${k}" aria-pressed="${k === cur}">${EX[k].name}<small>${n ? `บันทึกแล้ว ${n} ครั้ง` : 'ยังไม่เคยบันทึก'}</small></button>`;
   }).join('');
 }
 
+// แยกภาพเป็นข้อความกับตัวเลข แล้วไล่ตัวเลขจากจังหวะหนึ่งไปอีกจังหวะ
+function pose(svg) {
+  const t = document.createElement('template');
+  t.innerHTML = `<svg>${svg}</svg>`;
+  t.content.querySelectorAll('.g, .a, .x').forEach((el) => el.remove());
+  const m = t.content.firstChild.innerHTML, num = /-?\d+(?:\.\d+)?/g;
+  return { text: m.split(num), n: m.match(num).map(Number) };
+}
+
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0;
+
+function startPlayer() {
+  cancelAnimationFrame(raf);
+  const x = EX[cur], svg = $('#anim'), cap = $('#animCap'), btn = $('#play');
+  const poses = [...x.frames.map((f) => f[0]), ...(x.extra ?? [])].map(pose);
+  const seq = x.seq ?? (x.frames.length === 2 ? [0, 1] : [0, 1, 2, 1]);
+  const isMid = (i) => i >= x.frames.length && !x.flow; // ท่ากลางทาง ผ่านไปโดยไม่หยุด
+  const MOVE = 1000, HOLD = 900;
+  let at = 0, t = 0, last = null;
+  const draw = () => {
+    const from = seq[at], to = seq[(at + 1) % seq.length];
+    const hold = x.flow || isMid(from) ? 0 : HOLD, u = Math.min(1, Math.max(0, (t - hold) / MOVE));
+    const k = isMid(from) && isMid(to) ? u : isMid(to) ? 1 - Math.cos(u * Math.PI / 2) : isMid(from) ? Math.sin(u * Math.PI / 2) : (1 - Math.cos(u * Math.PI)) / 2;
+    const a = poses[from], b = poses[to];
+    svg.innerHTML = a.text.map((s, i) => (i < a.n.length ? s + +(a.n[i] + (b.n[i] - a.n[i]) * k).toFixed(2) : s)).join('');
+    const step = x.frames[u > 0 && x.frames[to] ? to : from]?.[1];
+    if (step && cap.textContent !== step) cap.textContent = step;
+    if (u === 1) { at = (at + 1) % seq.length; t = 0; }
+  };
+  const tick = (now) => {
+    if (last !== null && svg.getBoundingClientRect().bottom > 0) { t += Math.min(50, now - last); draw(); }
+    last = now;
+    raf = requestAnimationFrame(tick);
+  };
+  const sync = () => {
+    btn.textContent = playing ? 'หยุดภาพ' : 'เล่นภาพเคลื่อนไหว';
+    cancelAnimationFrame(raf);
+    last = null;
+    if (playing) raf = requestAnimationFrame(tick);
+  };
+  btn.onclick = () => { playing = !playing; sync(); };
+  draw();
+  sync();
+}
+
 function renderHow() {
   const x = EX[cur];
   $('#how').innerHTML = `<h2>${x.name}</h2><p class="hint" lang="en">${x.en}</p>
+    <div class="player"><svg id="anim" viewBox="0 0 160 140" aria-hidden="true"></svg>
+      <div><p id="animCap" aria-hidden="true"></p><button class="btn small" type="button" id="play"></button>
+      <p class="hint">ภาพเร่งจังหวะให้ดูง่าย ตอนทำจริงให้ช้าและค้างตามที่เขียนไว้ด้านล่าง</p></div></div>
+    <h3>ทีละจังหวะ</h3>
     <ol class="frames">${x.frames.map(([svg, t]) => `<li><svg viewBox="0 0 160 140" aria-hidden="true">${svg}</svg><p>${t}</p></li>`).join('')}</ol>
     <dl class="facts"><dt>จำนวน</dt><dd>${x.dose}</dd><dt>ระวัง</dt><dd>${x.care}</dd><dt>อุปกรณ์</dt><dd>${x.need}</dd>
     <dt>ต้นฉบับ</dt><dd>${x.src.map(link).join(' และ ')} (ภาพวาดใหม่แบบย่อ เปิดเทียบกับต้นฉบับได้)</dd></dl>
-    <p class="say">เริ่มทีละท่า ลองสักระยะก่อนเพิ่มท่าใหม่ จะได้รู้ว่าท่าไหนมีผล ท่าเหล่านี้ใช้กับอาการปวดไหล่ทั่วไป ไม่ได้เจาะจงว่าเจ็บด้านหน้า</p>`;
+    <p class="say">เริ่มทีละท่า ลองสักระยะก่อนเพิ่มท่าใหม่ จะได้รู้ว่าท่าไหนมีผล ${REGION[regionOf(cur)].note}</p>`;
+  startPlayer();
 }
 
 function renderForm(e) {
@@ -327,10 +584,10 @@ function renderForm(e) {
     <div class="row">
       <label>วันที่<input type="date" name="date" required max="${localDate()}"></label>
       <label>เซ็ต<input type="number" name="sets" required min="1" max="99"></label>
-      <label>ครั้งต่อเซ็ต<input type="number" name="reps" required min="1" max="999"></label>
+      <label>${EX[cur].unit ?? 'ครั้ง'}ต่อเซ็ต<input type="number" name="reps" required min="1" max="999"></label>
     </div>
     ${scale('before', 'ก่อนทำ เจ็บแค่ไหน', '0 คือไม่เจ็บเลย 10 คือเจ็บที่สุดเท่าที่นึกได้')}
-    ${scale('during', 'ระหว่างทำ เจ็บมากสุดแค่ไหน', 'ถ้าถึง 5 ให้ลดจำนวนครั้งหรือช่วงการเคลื่อนไหว')}
+    ${scale('during', 'ระหว่างทำ เจ็บมากสุดแค่ไหน', regionOf(cur) === 'foot' ? 'ถ้าเจ็บกว่าก่อนทำ ให้หยุด' : 'ถ้าถึง 5 ให้ลดจำนวนครั้งหรือช่วงการเคลื่อนไหว')}
     <fieldset><legend>หลังทำ 30 นาที อาการกลับมาเท่าก่อนทำไหม</legend><div class="opts">
       <label><input type="radio" name="settled" value="yes">กลับมาแล้ว</label>
       <label><input type="radio" name="settled" value="no">ยังเจ็บกว่า</label>
@@ -367,7 +624,7 @@ function renderResult() {
     box.innerHTML = '<h2>ผลของท่านี้</h2><p>ยังไม่มีบันทึก กรอกครั้งแรกด้านบน แล้วกราฟจะขึ้นตรงนี้</p>';
     return;
   }
-  const s = summary(l);
+  const g = REGION[regionOf(cur)], s = summary(l, g.weeks);
   const trend = {
     few: `มี ${l.length} ครั้ง ต้องครบ 6 ครั้งจึงจะบอกแนวโน้มได้`,
     better: 'แนวโน้มดีขึ้น: ความเจ็บก่อนทำลดลงเฉลี่ยอย่างน้อย 2 คะแนน',
@@ -378,16 +635,17 @@ function renderResult() {
     : s.last.length ? 'ครั้งล่าสุดหนักไป ครั้งหน้าลดจำนวนครั้งหรือช่วงการเคลื่อนไหว' : '';
   box.innerHTML = `<h2>ผลของท่านี้</h2>
     <div class="say ${s.stop || s.trend === 'worse' ? 'bad' : ''}">${act ? `<p><b>${act}</b></p>` : ''}<p>${trend}</p>
-      ${s.twoWeeks ? '<p>บันทึกมาครบ 2 สัปดาห์แล้ว ถ้าไหล่ยังไม่ดีขึ้น ควรพบแพทย์</p>' : ''}</div>
+      ${s.overdue ? `<p>บันทึกมาครบ ${g.weeks} สัปดาห์แล้ว ถ้ายังไม่ดีขึ้น ควรพบแพทย์</p>` : ''}</div>
     ${chart(l)}
     <details><summary>เว็บตัดสินจากอะไร</summary>
-      <p>"หนักไป" คือเจ็บระหว่างทำตั้งแต่ 5/10 (${link('A')}) ไม่กลับมาเท่าก่อนทำใน 30 นาที หรือเช้าวันถัดมาเจ็บกว่าเดิม (${link('A')}, ${link('R')}) แต่ ${link('O')} เข้มกว่า คือไม่ควรเจ็บเลย ถ้าไม่มั่นใจให้ยึดแบบไม่เจ็บ</p>
-      <p>คำแนะนำให้พบแพทย์ถ้าไม่ดีขึ้นใน 2 สัปดาห์มาจาก ${link('N')} ส่วนเกณฑ์ 2 ครั้งติดกัน และแนวโน้มที่ต่าง 2 คะแนน เว็บนี้ตั้งเอง ไม่ใช่เกณฑ์ทางการแพทย์</p>
+      <p>"หนักไป" คือเจ็บระหว่างทำตั้งแต่ 5/10 ไม่กลับมาเท่าก่อนทำใน 30 นาที หรือเช้าวันถัดมาเจ็บกว่าก่อนทำ เกณฑ์นี้มาจากคำแนะนำเรื่องไหล่ของ ${link('A')} และเว็บนี้นำมาใช้กับทุกส่วน</p>
+      <p>${g.rule.map((x) => (SRC[x] ? link(x) : x)).join(' ')}</p>
+      <p>คำแนะนำให้พบแพทย์ถ้าไม่ดีขึ้นมาจาก ${link(g.flagSrc.at(-1))} ${g.weeks === 2 ? 'ซึ่งระบุ 2 สัปดาห์' : 'ซึ่งบอกว่า "ไม่กี่สัปดาห์" เว็บนี้นับเป็น 3 สัปดาห์'} ส่วนเกณฑ์ 2 ครั้งติดกัน และแนวโน้มที่ต่าง 2 คะแนน เว็บนี้ตั้งเอง ไม่ใช่เกณฑ์ทางการแพทย์</p>
       <p>แนวโน้มบอกไม่ได้ว่าท่านี้เป็นสาเหตุ เพราะอาการอาจเปลี่ยนได้เอง</p></details>
     <h3 style="margin-top:20px">ประวัติ</h3>
     <ul class="log">${[...l].reverse().map((e) => {
       const why = tooMuch(e);
-      return `<li><b>${thDate(e.date)}</b> ${e.sets} เซ็ต เซ็ตละ ${e.reps} ครั้ง
+      return `<li><b>${thDate(e.date)}</b> ${e.sets} เซ็ต เซ็ตละ ${e.reps} ${EX[e.ex].unit ?? 'ครั้ง'}
         <br>ก่อนทำ ${e.before} ระหว่างทำ ${e.during} เช้าถัดมา ${e.morning ?? 'ยังไม่ได้เติม'}
         ${why.length ? `<br><span class="why">หนักไป: ${why.join(', ')}</span>` : ''}
         ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
@@ -404,7 +662,16 @@ function renderPending() {
 }
 
 function renderData() { renderPick(); renderResult(); renderPending(); }
-function select(k) { cur = k; renderHow(); renderForm(); renderData(); }
+function select(k) { cur = k; renderRegion(); renderHow(); renderForm(); renderData(); }
+
+$('#regions').onclick = (ev) => {
+  const k = ev.target.dataset.region;
+  if (!k) return;
+  const last = entries.filter((e) => REGION_EX[k].includes(e.ex)).sort(byDate).at(-1);
+  select(last?.ex ?? REGION_EX[k][0]);
+  $('#pick').scrollLeft = 0;
+  $(`[data-region=${k}]`).focus({ preventScroll: true });
+};
 
 $('#pick').onclick = (ev) => {
   const k = ev.target.closest('[data-ex]')?.dataset.ex;
