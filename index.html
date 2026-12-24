@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>บันทึกกายภาพไหล่</title>
+<style>
+:root {
+  --mat: #d9e8e2; --paper: #fff; --ink: #10302b; --soft: #4a655f; --line: #a9c3bb;
+  --body: #8fb0a8; --move: #d81b5c; --band: #e0a800; --main: #0e5a4c; --bad: #a3123a; --badbg: #fde7ec;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--mat); color: var(--ink);
+  font: 17px/1.65 'Leelawadee UI', 'Noto Sans Thai', Thonburi, sans-serif; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1 { font-size: 30px; line-height: 1.3; }
+h2 { font-size: 26px; line-height: 1.35; }
+h3 { font-size: 19px; }
+a { color: var(--main); }
+:focus-visible { outline: 3px solid var(--move); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 24px 16px 64px; }
+header p { max-width: 62ch; margin-top: 4px; }
+.flags { background: var(--badbg); border-left: 8px solid var(--bad); padding: 14px 18px; margin: 20px 0; }
+.flags h2 { font-size: 19px; color: var(--bad); }
+.flags ul { padding-left: 20px; columns: 2 300px; }
+.flags p { margin-top: 6px; font-weight: 700; }
+.cols { display: grid; gap: 20px; }
+.cols > * { min-width: 0; }
+#pick { display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 10px; }
+#pick button { flex: 0 0 150px; text-align: left; background: none; border: 2px solid var(--line); color: var(--ink);
+  border-radius: 6px; padding: 6px 10px; font: inherit; font-size: 15px; line-height: 1.4; cursor: pointer; }
+#pick button[aria-pressed=true] { background: var(--main); border-color: var(--main); color: #fff; }
+#pick small { display: block; font-size: 13px; }
+main { background: var(--paper); padding: 22px 18px; }
+section + section { margin-top: 34px; padding-top: 26px; border-top: 2px solid var(--mat); }
+.frames { list-style: none; padding: 0; margin: 14px 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.frames svg { display: block; width: 100%; max-height: 250px; background: #eff6f3; }
+.frames p { margin-top: 6px; }
+.facts { display: grid; gap: 6px 16px; margin: 0; }
+.facts dt { font-weight: 700; }
+.facts dd { margin: 0 0 6px; }
+.b { fill: none; stroke: var(--body); stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.m { fill: none; stroke: var(--move); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.g { opacity: .25; }
+.h { fill: var(--body); }
+.t { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.a { fill: none; stroke: var(--ink); stroke-width: 2; marker-end: url(#arr); }
+.r { fill: none; stroke: var(--band); stroke-width: 4; }
+form { display: grid; gap: 18px; margin-top: 12px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend { padding: 0; font-weight: 700; }
+.hint { color: var(--soft); font-size: 15px; }
+.scale { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; max-width: 560px; }
+.scale label, .opts label { position: relative; display: grid; place-items: center; min-height: 44px; background: var(--mat); cursor: pointer; }
+.scale .unk { grid-column: 1 / -1; }
+.opts { display: flex; gap: 2px; max-width: 560px; }
+.opts label { flex: 1; }
+.scale input, .opts input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.scale label:has(:checked), .opts label:has(:checked) { background: var(--main); color: #fff; font-weight: 700; }
+.scale label:has(:focus-visible), .opts label:has(:focus-visible) { outline: 3px solid var(--move); z-index: 1; }
+.row { display: flex; flex-wrap: wrap; gap: 14px; }
+.row label { font-weight: 700; }
+input[type=date], input[type=number], textarea { display: block; font: inherit; color: inherit; padding: 8px 10px; border: 2px solid var(--line); background: #fff; min-height: 44px; }
+input[type=number] { width: 90px; }
+textarea { width: 100%; max-width: 560px; }
+.btn { font: inherit; font-weight: 700; min-height: 44px; padding: 8px 18px; border: 2px solid var(--main); background: #fff; color: var(--main); border-radius: 6px; cursor: pointer; }
+.btn.pri { background: var(--main); color: #fff; }
+.btn.small { font-weight: 400; padding: 4px 12px; }
+.say { padding: 12px 16px; background: var(--mat); margin: 12px 0; }
+.say.bad { background: var(--badbg); color: var(--bad); }
+.say p + p { margin-top: 6px; }
+.chart { width: 100%; max-width: 640px; display: block; }
+.chart text { font-size: 13px; fill: var(--soft); }
+.key { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 15px; }
+.key i { display: inline-block; width: 24px; border-top: 4px solid var(--main); vertical-align: middle; margin-right: 6px; }
+.key i.d { border-top: 4px dotted var(--move); }
+.log { list-style: none; padding: 0; }
+.log li { padding: 12px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.log .why { color: var(--bad); }
+.log .note { white-space: pre-wrap; }
+.log .row { margin-top: 6px; gap: 8px; }
+footer { margin-top: 24px; }
+footer .row { margin: 10px 0; }
+[hidden] { display: none !important; }
+@media (max-width: 600px) { .chart text { font-size: 20px; } }
+@media (min-width: 860px) {
+  .cols { grid-template-columns: 230px 1fr; align-items: start; }
+  #pick { flex-direction: column; overflow: visible; position: sticky; top: 12px; padding: 0; }
+  #pick button { flex: none; width: 100%; padding: 10px 14px; font-size: 16px; }
+  main { padding: 30px 34px; }
+  .facts { grid-template-columns: 130px 1fr; }
+  .facts dd { margin: 0; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#10302b"/></marker>
+</defs></svg>
+<div class="wrap">
+  <header>
+    <h1>บันทึกกายภาพไหล่</h1>
+    <p>เลือกท่า ทำตามภาพ แล้วจดความเจ็บ เพื่อดูว่าไหล่ดีขึ้นหรือแย่ลง เว็บนี้ช่วยสังเกตอาการ แต่วินิจฉัยแทนการตรวจไม่ได้</p>
+  </header>
+
+  <div class="flags">
+    <h2>ถ้ามีข้อใดข้อหนึ่ง ให้พบแพทย์ก่อน อย่าเพิ่งทำท่า</h2>
+    <ul>
+      <li>เจ็บรุนแรง หรือเจ็บขึ้นมาทันที</li>
+      <li>ขยับแขนไม่ได้</li>
+      <li>ไหล่หรือแขนผิดรูป หรือบวมมาก</li>
+      <li>เหน็บชาไม่หาย หรือแขนไม่มีความรู้สึก</li>
+      <li>เริ่มเจ็บหลังล้มหรืออุบัติเหตุ</li>
+      <li>มีไข้ หรือรู้สึกไม่สบาย</li>
+      <li>ปวดรุนแรงทั้งสองไหล่</li>
+    </ul>
+    <p>เจ็บไหล่พร้อมแน่นหน้าอกหรือหายใจลำบาก โทร 1669 ทันที</p>
+  </div>
+
+  <div id="msg" class="say bad" role="alert" hidden></div>
+  <div id="pending" class="say" hidden></div>
+
+  <div class="cols">
+    <nav id="pick" aria-label="เลือกท่า"></nav>
+    <main>
+      <section id="how" aria-live="polite"></section>
+      <section>
+        <h2 id="formTitle">บันทึกครั้งนี้</h2>
+        <form id="form"></form>
+      </section>
+      <section id="result"></section>
+    </main>
+  </div>
+
+  <footer>
+    <h3>ข้อมูลของคุณอยู่ในเบราว์เซอร์เครื่องนี้เท่านั้น</h3>
+    <p>ถ้าล้างข้อมูลเบราว์เซอร์ บันทึกจะหาย ควรดาวน์โหลดไฟล์สำรองเก็บไว้เป็นระยะ</p>
+    <div class="row">
+      <button class="btn" id="export" type="button">ดาวน์โหลดไฟล์สำรอง</button>
+      <button class="btn" id="import" type="button">นำเข้าไฟล์สำรอง</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+  </footer>
+</div>
+
+<script id="logic">
+const EX_IDS = ['pendulum', 'flexion', 'scapula', 'lateral', 'anterior', 'pushup', 'band'];
+
+function localDate(d = new Date()) {
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+const byDate = (a, b) => a.date.localeCompare(b.date) || a.id - b.id;
+
+function tooMuch(e) {
+  const why = [];
+  if (e.during >= 5) why.push('เจ็บระหว่างทำตั้งแต่ 5/10');
+  if (e.settled === false) why.push('ไม่กลับมาเท่าก่อนทำใน 30 นาที');
+  if (e.morning !== null && e.morning > e.before) why.push('เช้าวันถัดมาเจ็บกว่าก่อนทำ');
+  return why;
+}
+
+function summary(entries) {
+  const l = [...entries].sort(byDate);
+  // ครั้งที่ยังกรอกไม่ครบและยังไม่เข้าเกณฑ์ ถือว่ายังไม่รู้ผล จึงไม่ล้างคำเตือน
+  const known = l.filter((e) => tooMuch(e).length || (e.morning !== null && e.settled !== null));
+  const stop = known.length >= 2 && known.slice(-2).every((e) => tooMuch(e).length);
+  let trend = 'few';
+  if (l.length >= 6) {
+    const sum = (a) => a.reduce((s, e) => s + e.before, 0);
+    const diff = sum(l.slice(-3)) - sum(l.slice(0, 3)); // ผลรวม 3 ครั้ง: ต่าง 6 = เฉลี่ยต่าง 2
+    trend = diff <= -6 ? 'better' : diff >= 6 ? 'worse' : 'same';
+  }
+  const days = l.length ? (Date.parse(l.at(-1).date) - Date.parse(l[0].date)) / 864e5 : 0;
+  return { trend, stop, twoWeeks: days >= 14 && trend !== 'better', last: l.length ? tooMuch(l.at(-1)) : [] };
+}
+
+function parseBackup(text) {
+  const list = JSON.parse(text);
+  if (!Array.isArray(list)) throw new Error('ไม่ใช่ไฟล์สำรองของเว็บนี้');
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const realDate = (s) => {
+    if (typeof s !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(s)) return false;
+    const d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s;
+  };
+  const ids = new Set();
+  return list.map((e, i) => {
+    const ok = e && int(e.id, 1, Number.MAX_SAFE_INTEGER) && !ids.has(e.id) && realDate(e.date) && EX_IDS.includes(e.ex)
+      && int(e.before, 0, 10) && int(e.during, 0, 10) && (e.morning === null || int(e.morning, 0, 10))
+      && [null, true, false].includes(e.settled) && int(e.sets, 1, 99) && int(e.reps, 1, 999) && typeof e.note === 'string';
+    if (!ok) throw new Error(`รายการที่ ${i + 1} ไม่ถูกต้อง`);
+    ids.add(e.id);
+    const { id, date, ex, before, during, morning, settled, sets, reps, note } = e;
+    return { id, date, ex, before, during, morning, settled, sets, reps, note };
+  });
+}
+</script>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const SRC = {
+  A: ['NHS Ayrshire & Arran', 'https://www.nhsaaa.net/?p=6586'],
+  R: ['โรงพยาบาล RJAH', 'https://www.rjah.nhs.uk/our-services/therapy/supported-self-care/rotator-cuff-related-shoulder-pain/'],
+  O: ['AAOS OrthoInfo', 'https://www.orthoinfo.org/recovery/rotator-cuff-and-shoulder-conditioning-program'],
+  N: ['NHS', 'https://www.nhs.uk/conditions/shoulder-pain/'],
+};
+const link = (k) => `<a href="${SRC[k][1]}" target="_blank" rel="noopener">${SRC[k][0]}</a>`;
+
+// ชิ้นส่วนภาพ: b = ตัว, m = ส่วนที่ขยับ, g = ตำแหน่งก่อนหน้า, t = สิ่งของ, a = ลูกศร, r = ยางยืด
+const P = (c, d) => `<path class="${c}" d="${d}"/>`;
+const H = (x, y) => `<circle class="h" cx="${x}" cy="${y}" r="10"/>`;
+const bend = P('t', 'M118 88H154M148 88V132M10 134H154') + P('b', 'M58 76L65 103L58 129M58 76L98 56L115 72L126 83') + H(114, 45);
+const lie = P('t', 'M8 114H154') + P('b', 'M46 102H92L146 104') + H(27, 100);
+const bed = P('t', 'M22 8H138V134H22Z') + P('b', 'M62 68H98L92 104H68ZM71 104V128M89 104V128') + `<path class="h" d="M62 68H98L92 104H68Z"/>`;
+const back = P('b', 'M62 50H98L92 92H68ZM72 92V130M88 92V130M60 50L50 74L48 96M100 50L110 74L112 96') + `<path class="h" d="M62 50H98L92 92H68Z"/>` + H(80, 27);
+const wall = P('t', 'M142 8V134M10 134H142');
+const top2 = P('b', 'M56 84H104') + H(80, 82) + P('b', 'M80 74V71');
+const door = P('t', 'M14 36V92') + `<circle cx="18" cy="64" r="4" fill="#10302b"/>`;
+const stick = (x, y) => `<circle cx="${x}" cy="${y}" r="6" fill="#e0a800" stroke="#10302b" stroke-width="2"/>`;
+
+const EX = {
+  pendulum: { name: 'แกว่งแขน', en: 'Pendulum', src: ['A', 'O'], sets: 1, reps: 15,
+    need: 'เก้าอี้หรือโต๊ะที่มั่นคง',
+    dose: 'เริ่มทิศทางละ 15 ครั้ง 1 เซ็ต แล้วค่อยเพิ่มเป็น 3 เซ็ต',
+    care: 'อย่างอหลัง และอย่าล็อกเข่า',
+    frames: [
+      [bend + P('m', 'M98 56V104'), 'โน้มตัวไปข้างหน้า มือข้างที่ไม่เจ็บจับโต๊ะ ปล่อยแขนข้างที่เจ็บห้อยตรง'],
+      [bend + P('m g', 'M98 56L80 101') + P('m', 'M98 56L113 102') + P('a', 'M82 117Q98 124 113 115'), 'แกว่งแขนเบา ๆ ไปหน้าและหลัง จากนั้นแกว่งไปซ้ายและขวา'],
+      [bend + P('m', 'M98 56V102') + P('a', 'M88 111A14 6 0 1 0 104 110'), 'วาดวงกลมตามเข็มนาฬิกา แล้วทวนเข็มนาฬิกา']] },
+  flexion: { name: 'นอนหงาย ถือไม้เท้ายกแขน', en: 'Assisted flexion', src: ['A'], sets: 1, reps: 15,
+    need: 'ไม้เท้า (วงกลมสีเหลืองในภาพคือไม้เท้าที่มองจากปลาย)',
+    dose: '15 ครั้ง วันละ 3 รอบ แล้วค่อยเพิ่มเป็นรอบละ 3 เซ็ต',
+    care: 'ไปไกลเท่าที่ความเจ็บยอมให้ไป ไม่ต้องฝืน',
+    frames: [
+      [lie + P('m', 'M46 98L88 80') + stick(88, 80), 'นอนหงาย จับไม้เท้าด้วยสองมือ แขนเหยียดตรง'],
+      [lie + P('m g', 'M46 98L88 80') + P('m', 'M46 98V52') + stick(46, 52) + P('a', 'M84 66Q74 50 58 48'), 'ยกแขนทั้งสองข้างขึ้นหาเพดาน'],
+      [lie + P('m g', 'M46 98V52') + P('m', 'M46 98L16 63') + stick(16, 63) + P('a', 'M42 40Q28 38 19 50'), 'เลื่อนแขนไปทางศีรษะเท่าที่ไหว']] },
+  scapula: { name: 'บีบสะบักเข้าหากัน', en: 'Scapular setting', src: ['A'], sets: 1, reps: 15,
+    need: 'ไม่ต้องใช้อุปกรณ์',
+    dose: 'ค้าง 5 วินาที 15 ครั้ง แล้วค่อยเพิ่มเป็น 3 เซ็ต',
+    care: 'อย่ายกไหล่ขึ้นตอนบีบ',
+    frames: [
+      [back + P('m', 'M68 58V74M92 58V74'), 'มองจากด้านหลัง: นั่งหรือยืน แขนข้างลำตัว หันฝ่ามือไปข้างหน้า'],
+      [back + P('m g', 'M68 58V74M92 58V74') + P('m', 'M75 60V76M85 60V76') + P('a', 'M40 66H60') + P('a', 'M120 66H100'), 'ดึงไหล่ไปข้างหลัง บีบสะบักเข้าหากัน ค้างไว้ แล้วค่อย ๆ คลาย']] },
+  lateral: { name: 'นอนหงาย มือหลังศีรษะ กางศอก', en: 'Lateral rotation', src: ['A'], sets: 1, reps: 15,
+    need: 'เตียง หรือที่นอนราบ',
+    dose: 'ค้าง 5 วินาที 15 ครั้ง แล้วค่อยเพิ่มเป็น 3 เซ็ต',
+    care: 'ผ่อนคลายไหล่ไว้ตลอด',
+    frames: [
+      [bed + P('m', 'M62 66L60 38L72 40M98 66L100 38L88 40') + H(80, 42), 'มองจากด้านบน: นอนหงาย มือทั้งสองอยู่หลังศีรษะ ศอกชี้ขึ้นเพดาน'],
+      [bed + P('m g', 'M62 66L60 38M98 66L100 38') + P('m', 'M62 66L38 46L72 40M98 66L122 46L88 40') + H(80, 42) + P('a', 'M54 26L38 32') + P('a', 'M106 26L122 32'), 'ค่อย ๆ กางศอกออก ลดลงหาเตียง ค้างไว้ แล้วกลับช้า ๆ โดยมือยังอยู่หลังศีรษะ']] },
+  anterior: { name: 'ยืดไหล่ด้านหน้ากับกำแพง', en: 'Anterior stretch', src: ['A'], sets: 1, reps: 5,
+    need: 'กำแพงหรือประตู',
+    dose: 'ค้าง 20 วินาที 5 ครั้ง ทำทุกวัน เช่น วันละ 3 รอบ',
+    care: 'ควรรู้สึกตึงที่ไหล่ด้านหน้า ไม่จำเป็นต้องหมุนได้ไกลเท่าในภาพ',
+    frames: [
+      [P('t', 'M10 44H150') + P('b', 'M54 82H104') + H(79, 80) + P('b', 'M79 72V69') + P('m', 'M104 82H130V51'), 'มองจากด้านบน: หันหน้าเข้ากำแพง วางฝ่ามือข้างที่เจ็บบนกำแพง งอศอก 90 องศา'],
+      [P('t', 'M10 44H150') + P('b', 'M69 108L107 78') + H(87, 91) + P('b', 'M82 84L80 81') + P('m', 'M107 78L130 82V51') + P('a', 'M80 62Q58 66 52 86'), 'หมุนลำตัวหันออกจากแขนข้างที่เจ็บ จนตึงที่ไหล่ด้านหน้า ค้างไว้']] },
+  pushup: { name: 'วิดพื้นกับกำแพง', en: 'Wall push-up', src: ['R'], sets: 3, reps: 8,
+    need: 'กำแพง',
+    dose: '8 ครั้ง 3 เซ็ต พัก 1 นาทีระหว่างเซ็ต',
+    care: 'ลำตัวยืดตรงตลอด และศอกอยู่ต่ำกว่าไหล่',
+    frames: [
+      [wall + P('b', 'M70 128L80 88L90 48') + H(94, 29) + P('m', 'M90 48L136 54'), 'วางมือบนกำแพง กว้างกว่าไหล่เล็กน้อย ปลายมือหันออกนิดหน่อย'],
+      [wall + P('m g', 'M90 48L136 54') + P('b', 'M70 128L89 90L108 53') + H(117, 36) + P('m', 'M108 53L119 73L136 58') + P('a', 'M72 62L90 66'), 'งอศอก โน้มทั้งตัวเข้าหากำแพง แล้วดันกลับ']] },
+  band: { name: 'หมุนไหล่ออกด้วยยางยืด', en: 'External rotation', src: ['O'], sets: 3, reps: 8,
+    need: 'ยางยืดผูกเป็นห่วงยาวราว 90 ซม. คล้องลูกบิดหรือหลักที่มั่นคง',
+    dose: '8 ครั้ง 3 เซ็ต สัปดาห์ละ 3 วัน แล้วค่อยเพิ่มเป็นเซ็ตละ 12 ครั้ง',
+    care: 'ศอกแนบลำตัวตลอด และบีบสะบักเข้าหากัน',
+    frames: [
+      [door + P('r', 'M20 64H76') + top2 + P('m', 'M104 86L76 64'), 'มองจากด้านบน: งอศอกแนบลำตัว มือจับยางยืดไว้หน้าท้อง'],
+      [door + P('r', 'M20 64L132 62') + top2 + P('m g', 'M104 86L76 64') + P('m', 'M104 86L132 62') + P('a', 'M82 46Q104 34 126 46'), 'ค่อย ๆ หมุนแขนออกด้านนอก แล้วกลับช้า ๆ']] },
+};
+
+const KEY = 'physio-shoulder';
+let entries = [], broken = false, cur = 'pendulum', editing = null;
+
+function say(text) { $('#msg').textContent = text; $('#msg').hidden = !text; }
+
+function load() {
+  broken = false;
+  try {
+    entries = parseBackup(localStorage.getItem(KEY) ?? '[]');
+  } catch {
+    entries = []; broken = true;
+    say('อ่านบันทึกเดิมไม่ได้ จึงหยุดบันทึกไว้ก่อนเพื่อไม่ให้ทับของเดิม ดาวน์โหลดไฟล์สำรองเก็บข้อมูลดิบไว้ แล้วนำเข้าไฟล์สำรองที่ใช้ได้');
+  }
+}
+function store(next) {
+  try { localStorage.setItem(KEY, JSON.stringify(next)); }
+  catch { say('บันทึกไม่สำเร็จ เบราว์เซอร์ไม่ให้เก็บข้อมูลหรือพื้นที่เต็ม ดาวน์โหลดไฟล์สำรองไว้ก่อน แล้วลองใหม่'); return false; }
+  entries = next; broken = false; say(''); return true;
+}
+
+const thDate = (s) => new Date(s + 'T00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function scale(name, legend, hint, unknown) {
+  const n = Array.from({ length: 11 }, (_, i) => `<label><input type="radio" name="${name}" value="${i}" required>${i}</label>`).join('');
+  return `<fieldset><legend>${legend}</legend><p class="hint">${hint}</p><div class="scale">${n}${unknown
+    ? `<label class="unk"><input type="radio" name="${name}" value="" checked>${unknown}</label>` : ''}</div></fieldset>`;
+}
+
+function renderPick() {
+  $('#pick').innerHTML = EX_IDS.map((k) => {
+    const n = entries.filter((e) => e.ex === k).length;
+    return `<button type="button" data-ex="${k}" aria-pressed="${k === cur}">${EX[k].name}<small>${n ? `บันทึกแล้ว ${n} ครั้ง` : 'ยังไม่เคยบันทึก'}</small></button>`;
+  }).join('');
+}
+
+function renderHow() {
+  const x = EX[cur];
+  $('#how').innerHTML = `<h2>${x.name}</h2><p class="hint" lang="en">${x.en}</p>
+    <ol class="frames">${x.frames.map(([svg, t]) => `<li><svg viewBox="0 0 160 140" aria-hidden="true">${svg}</svg><p>${t}</p></li>`).join('')}</ol>
+    <dl class="facts"><dt>จำนวน</dt><dd>${x.dose}</dd><dt>ระวัง</dt><dd>${x.care}</dd><dt>อุปกรณ์</dt><dd>${x.need}</dd>
+    <dt>ต้นฉบับ</dt><dd>${x.src.map(link).join(' และ ')} (ภาพวาดใหม่แบบย่อ เปิดเทียบกับต้นฉบับได้)</dd></dl>
+    <p class="say">เริ่มทีละท่า ลองสักระยะก่อนเพิ่มท่าใหม่ จะได้รู้ว่าท่าไหนมีผล ท่าเหล่านี้ใช้กับอาการปวดไหล่ทั่วไป ไม่ได้เจาะจงว่าเจ็บด้านหน้า</p>`;
+}
+
+function renderForm(e) {
+  editing = e?.id ?? null;
+  $('#formTitle').textContent = e ? `แก้บันทึกวันที่ ${thDate(e.date)}` : 'บันทึกครั้งนี้';
+  const f = $('#form');
+  f.innerHTML = `
+    <div class="row">
+      <label>วันที่<input type="date" name="date" required max="${localDate()}"></label>
+      <label>เซ็ต<input type="number" name="sets" required min="1" max="99"></label>
+      <label>ครั้งต่อเซ็ต<input type="number" name="reps" required min="1" max="999"></label>
+    </div>
+    ${scale('before', 'ก่อนทำ เจ็บแค่ไหน', '0 คือไม่เจ็บเลย 10 คือเจ็บที่สุดเท่าที่นึกได้')}
+    ${scale('during', 'ระหว่างทำ เจ็บมากสุดแค่ไหน', 'ถ้าถึง 5 ให้ลดจำนวนครั้งหรือช่วงการเคลื่อนไหว')}
+    <fieldset><legend>หลังทำ 30 นาที อาการกลับมาเท่าก่อนทำไหม</legend><div class="opts">
+      <label><input type="radio" name="settled" value="yes">กลับมาแล้ว</label>
+      <label><input type="radio" name="settled" value="no">ยังเจ็บกว่า</label>
+      <label><input type="radio" name="settled" value="" checked>ยังไม่รู้</label></div></fieldset>
+    ${scale('morning', 'เช้าวันถัดมา เจ็บแค่ไหน', 'กลับมาเติมพรุ่งนี้ได้', 'ยังไม่รู้')}
+    <label><b>โน้ต</b><textarea name="note" rows="2" maxlength="500" placeholder="เช่น ตึงตอนยกสุด"></textarea></label>
+    <div class="row"><button class="btn pri">${e ? 'บันทึกการแก้ไข' : 'บันทึก'}</button>
+      ${e ? '<button class="btn" type="button" id="cancel">ยกเลิก</button>' : ''}</div>`;
+  const v = e ?? { date: localDate(), sets: EX[cur].sets, reps: EX[cur].reps };
+  for (const k of ['date', 'sets', 'reps']) f.elements[k].value = v[k];
+  if (e) {
+    for (const k of ['before', 'during', 'morning']) f.elements[k].value = e[k] ?? '';
+    f.elements.settled.value = e.settled === null ? '' : e.settled ? 'yes' : 'no';
+    f.elements.note.value = e.note;
+  }
+}
+
+function chart(all) {
+  const l = all.slice(-30); // ponytail: แสดง 30 ครั้งล่าสุด ถ้าอยากดูย้อนไกลค่อยเพิ่มตัวเลือกช่วงเวลา
+  const X = (i) => 34 + (l.length === 1 ? 285 : i * 570 / (l.length - 1)), Y = (v) => 190 - v * 17;
+  const line = (k, c, d) => `<polyline fill="none" stroke="${c}" stroke-width="3" ${d} points="${l.map((e, i) => `${X(i)},${Y(e[k])}`).join(' ')}"/>`
+    + l.map((e, i) => `<circle cx="${X(i)}" cy="${Y(e[k])}" r="5" fill="${c}"/>`).join('');
+  return `<svg class="chart" viewBox="0 0 620 222" role="img" aria-label="กราฟความเจ็บก่อนทำและระหว่างทำ ตัวเลขอยู่ในประวัติด้านล่าง">
+    ${[0, 5, 10].map((v) => `<path d="M30 ${Y(v)}H610" stroke="${v === 5 ? '#a3123a' : '#a9c3bb'}" ${v === 5 ? 'stroke-dasharray="3 5"' : ''}/><text x="22" y="${Y(v) + 5}" text-anchor="end">${v}</text>`).join('')}
+    ${line('during', '#d81b5c', 'stroke-dasharray="2 6" stroke-linecap="round"')}${line('before', '#0e5a4c', '')}
+    <text x="30" y="216">${thDate(l[0].date)}</text>${l.length > 1 ? `<text x="610" y="216" text-anchor="end">${thDate(l.at(-1).date)}</text>` : ''}</svg>
+    <p class="key"><span><i></i>ก่อนทำ</span><span><i class="d"></i>ระหว่างทำ</span><span>เส้นที่ 5 คือระดับที่ถือว่าหนักไป</span></p>`;
+}
+
+function renderResult() {
+  const l = entries.filter((e) => e.ex === cur).sort(byDate);
+  const box = $('#result');
+  if (!l.length) {
+    box.innerHTML = '<h2>ผลของท่านี้</h2><p>ยังไม่มีบันทึก กรอกครั้งแรกด้านบน แล้วกราฟจะขึ้นตรงนี้</p>';
+    return;
+  }
+  const s = summary(l);
+  const trend = {
+    few: `มี ${l.length} ครั้ง ต้องครบ 6 ครั้งจึงจะบอกแนวโน้มได้`,
+    better: 'แนวโน้มดีขึ้น: ความเจ็บก่อนทำลดลงเฉลี่ยอย่างน้อย 2 คะแนน',
+    same: 'แนวโน้มทรงตัว: ความเจ็บก่อนทำเปลี่ยนไม่ถึง 2 คะแนน',
+    worse: 'แนวโน้มแย่ลง: ความเจ็บก่อนทำเพิ่มขึ้นเฉลี่ยอย่างน้อย 2 คะแนน ควรพบแพทย์หรือนักกายภาพ',
+  }[s.trend];
+  const act = s.stop ? 'หนักไป 2 ครั้งติดกัน หยุดท่านี้ก่อน และปรึกษานักกายภาพ'
+    : s.last.length ? 'ครั้งล่าสุดหนักไป ครั้งหน้าลดจำนวนครั้งหรือช่วงการเคลื่อนไหว' : '';
+  box.innerHTML = `<h2>ผลของท่านี้</h2>
+    <div class="say ${s.stop || s.trend === 'worse' ? 'bad' : ''}">${act ? `<p><b>${act}</b></p>` : ''}<p>${trend}</p>
+      ${s.twoWeeks ? '<p>บันทึกมาครบ 2 สัปดาห์แล้ว ถ้าไหล่ยังไม่ดีขึ้น ควรพบแพทย์</p>' : ''}</div>
+    ${chart(l)}
+    <details><summary>เว็บตัดสินจากอะไร</summary>
+      <p>"หนักไป" คือเจ็บระหว่างทำตั้งแต่ 5/10 (${link('A')}) ไม่กลับมาเท่าก่อนทำใน 30 นาที หรือเช้าวันถัดมาเจ็บกว่าเดิม (${link('A')}, ${link('R')}) แต่ ${link('O')} เข้มกว่า คือไม่ควรเจ็บเลย ถ้าไม่มั่นใจให้ยึดแบบไม่เจ็บ</p>
+      <p>คำแนะนำให้พบแพทย์ถ้าไม่ดีขึ้นใน 2 สัปดาห์มาจาก ${link('N')} ส่วนเกณฑ์ 2 ครั้งติดกัน และแนวโน้มที่ต่าง 2 คะแนน เว็บนี้ตั้งเอง ไม่ใช่เกณฑ์ทางการแพทย์</p>
+      <p>แนวโน้มบอกไม่ได้ว่าท่านี้เป็นสาเหตุ เพราะอาการอาจเปลี่ยนได้เอง</p></details>
+    <h3 style="margin-top:20px">ประวัติ</h3>
+    <ul class="log">${[...l].reverse().map((e) => {
+      const why = tooMuch(e);
+      return `<li><b>${thDate(e.date)}</b> ${e.sets} เซ็ต เซ็ตละ ${e.reps} ครั้ง
+        <br>ก่อนทำ ${e.before} ระหว่างทำ ${e.during} เช้าถัดมา ${e.morning ?? 'ยังไม่ได้เติม'}
+        ${why.length ? `<br><span class="why">หนักไป: ${why.join(', ')}</span>` : ''}
+        ${e.note ? `<p class="note">${esc(e.note)}</p>` : ''}
+        <div class="row"><button class="btn small" type="button" data-edit="${e.id}">${e.morning === null ? 'เติมหรือแก้' : 'แก้'}</button>
+        <button class="btn small" type="button" data-del="${e.id}">ลบ</button></div></li>`;
+    }).join('')}</ul>`;
+}
+
+function renderPending() {
+  const l = entries.filter((e) => e.morning === null && e.date < localDate()).sort(byDate).reverse().slice(0, 3);
+  $('#pending').hidden = !l.length;
+  $('#pending').innerHTML = `<p><b>ยังไม่ได้เติมความเจ็บเช้าวันถัดมา</b></p><div class="row">${l.map((e) =>
+    `<button class="btn small" type="button" data-edit="${e.id}">${EX[e.ex].name} ${thDate(e.date)}</button>`).join('')}</div>`;
+}
+
+function renderData() { renderPick(); renderResult(); renderPending(); }
+function select(k) { cur = k; renderHow(); renderForm(); renderData(); }
+
+$('#pick').onclick = (ev) => {
+  const k = ev.target.closest('[data-ex]')?.dataset.ex;
+  if (!k) return;
+  const left = $('#pick').scrollLeft;
+  select(k);
+  $('#pick').scrollLeft = left;
+  $(`[data-ex=${k}]`).focus({ preventScroll: true });
+  if ($('#how').getBoundingClientRect().top < 0) $('#how').scrollIntoView();
+};
+
+$('#form').onsubmit = (ev) => {
+  ev.preventDefault();
+  if (broken) { $('#msg').scrollIntoView(); return; }
+  const d = new FormData(ev.target), num = (k) => Number(d.get(k)), settled = d.get('settled');
+  const e = { id: editing ?? Math.max(Date.now(), ...entries.map((x) => x.id + 1)), date: d.get('date'), ex: cur,
+    before: num('before'), during: num('during'), morning: d.get('morning') === '' ? null : num('morning'),
+    settled: settled === '' ? null : settled === 'yes', sets: num('sets'), reps: num('reps'), note: d.get('note').trim() };
+  if (!store([...entries.filter((x) => x.id !== e.id), e])) { $('#msg').scrollIntoView(); return; }
+  renderForm(); renderData();
+  $('#result').scrollIntoView();
+};
+
+document.addEventListener('click', (ev) => {
+  const { edit, del } = ev.target.dataset ?? {};
+  if (ev.target.id === 'cancel') renderForm();
+  if (edit) {
+    const e = entries.find((x) => x.id === Number(edit));
+    if (e.ex !== cur) select(e.ex);
+    renderForm(e);
+    $('#formTitle').scrollIntoView();
+    $('#form').elements.date.focus({ preventScroll: true });
+  }
+  if (del && confirm('ลบบันทึกนี้ไหม ลบแล้วเรียกคืนไม่ได้')) {
+    if (store(entries.filter((x) => x.id !== Number(del)))) {
+      if (editing === Number(del)) renderForm();
+      renderData();
+    }
+  }
+});
+
+$('#export').onclick = () => {
+  const text = broken ? localStorage.getItem(KEY) : JSON.stringify(entries, null, 2);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+  a.download = `physio-${localDate()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('#import').onclick = () => $('#file').click();
+$('#file').onchange = async (ev) => {
+  const file = ev.target.files[0];
+  if (!file) return;
+  try {
+    const next = parseBackup(await file.text());
+    const old = broken ? 'ข้อมูลเดิมที่อ่านไม่ได้' : `บันทึกเดิม ${entries.length} ครั้ง`;
+    if (confirm(`แทนที่${old} ด้วยไฟล์นี้ (${next.length} ครั้ง) ไหม`) && store(next)) select(cur);
+  } catch (err) {
+    say(`นำเข้าไม่ได้ ข้อมูลเดิมยังอยู่ครบ (${err instanceof SyntaxError ? 'ไฟล์ไม่ใช่ JSON' : err.message})`);
+    $('#msg').scrollIntoView();
+  }
+  ev.target.value = '';
+};
+// เปิดไว้หลายแท็บ: อ่านข้อมูลล่าสุดก่อน จะได้ไม่เขียนทับกัน
+addEventListener('storage', (ev) => { if (ev.key === KEY || ev.key === null) { load(); renderData(); } });
+
+load();
+select([...entries].sort(byDate).at(-1)?.ex ?? 'pendulum');
+</script>
+</body>
+</html>
